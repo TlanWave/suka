@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML, CSS & JavaScript Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0d0f;
+    --surface: #16161a;
+    --surface2: #1e1e24;
+    --border: #2a2a35;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --green: #3ecf8e;
+    --red: #ff4d6d;
+    --text: #e8e8f0;
+    --muted: #7878a0;
+    --font: 'Syne', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 2rem 1rem 4rem;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(108,99,255,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 30% at 80% 80%, rgba(255,101,132,0.08) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 680px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(108,99,255,0.4);
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 1rem;
+  }
+  header h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    color: var(--muted);
+    font-size: 14px;
+    margin-top: 0.75rem;
+    font-family: var(--mono);
+  }
+
+  /* PROGRESS */
+  .progress-wrap {
+    margin-bottom: 1.5rem;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-track {
+    height: 3px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .q-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+
+  .q-text {
+    font-size: 16px;
+    line-height: 1.65;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+  }
+
+  .q-code {
+    background: #0a0a0d;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: #a8d8a8;
+    overflow-x: auto;
+    white-space: pre;
+    margin-top: 0.75rem;
+    margin-bottom: 0.25rem;
+    line-height: 1.6;
+  }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 8px; }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: var(--font);
+    color: var(--text);
+    text-align: left;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    line-height: 1.5;
+  }
+  .opt:hover:not(:disabled) {
+    border-color: rgba(108,99,255,0.5);
+    background: rgba(108,99,255,0.06);
+    transform: translateX(2px);
+  }
+  .opt:disabled { cursor: default; }
+
+  .opt-letter {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    transition: background 0.15s, color 0.15s;
+    margin-top: 1px;
+  }
+
+  .opt.correct { background: rgba(62,207,142,0.08); border-color: var(--green); }
+  .opt.correct .opt-letter { background: var(--green); color: #0d0d0f; }
+
+  .opt.wrong { background: rgba(255,77,109,0.08); border-color: var(--red); }
+  .opt.wrong .opt-letter { background: var(--red); color: #fff; }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 1rem;
+    font-family: var(--mono);
+    font-size: 13px;
+    min-height: 20px;
+    transition: opacity 0.2s;
+  }
+  .feedback.ok { color: var(--green); }
+  .feedback.err { color: var(--red); }
+
+  /* BUTTONS */
+  .btn-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1.25rem;
+  }
+
+  .btn {
+    padding: 10px 24px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    margin-right: 8px;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+
+  /* RESULTS */
+  .results {
+    text-align: center;
+    padding: 1rem 0;
+  }
+  .results-ring {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+  .results-ring svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 8; }
+  .ring-fill {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 8;
+    stroke-linecap: round;
+    stroke-dasharray: 345;
+    stroke-dashoffset: 345;
+    transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+  .ring-score {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-num {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .ring-denom {
+    font-size: 13px;
+    font-family: var(--mono);
+    color: var(--muted);
+  }
+
+  .results h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+  }
+  .results p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 2rem;
+    font-family: var(--mono);
+  }
+
+  .results-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* SCORE BADGE */
+  .score-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 99px;
+  }
+  .score-badge b { color: var(--text); font-weight: 500; }
+
+  /* START SCREEN */
+  .start-screen {
+    text-align: center;
+    padding: 1rem 0;
+  }
+  .start-screen .desc {
+    font-size: 14px;
+    color: var(--muted);
+    font-family: var(--mono);
+    margin-bottom: 2rem;
+    line-height: 1.7;
+  }
+  .start-screen .btn { font-size: 16px; padding: 14px 40px; }
+
+  .stats-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+  }
+  .stat-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 13px;
+  }
+  .stat-chip span {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* HIDDEN */
+  [hidden] { display: none !important; }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .card { animation: fadeSlide 0.3s ease; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="tag">Coursera Course Quiz</div>
+    <h1>HTML, CSS &amp; <span>JavaScript</span><br>for Web Developers</h1>
+    <p>60 вопросов · Случайная выборка · Мгновенная проверка</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="start-card">
+    <div class="start-screen">
+      <div class="stats-row">
+        <div class="stat-chip">60 <span>всего вопросов</span></div>
+        <div class="stat-chip">20 <span>в одном раунде</span></div>
+        <div class="stat-chip">HTML + CSS + JS <span>темы</span></div>
+      </div>
+      <p class="desc">
+        Каждый раз выбирается случайная выборка из 20 вопросов.<br>
+        Варианты ответов перемешиваются. Удачи!
+      </p>
+      <button class="btn btn-primary" onclick="startQuiz()">Начать квиз →</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz-area" hidden>
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span id="prog-text">Вопрос 1 / 20</span>
+        <div class="score-badge">Счёт: <b id="score-disp">0</b></div>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="q-card">
+      <div class="q-label" id="q-label">Вопрос 1</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="btn-row">
+        <button class="btn btn-primary" id="next-btn" hidden onclick="nextQ()">
+          <span id="next-label">Следующий →</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="card" id="result-card" hidden>
+    <div class="results">
+      <div class="results-ring">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle class="ring-bg" cx="70" cy="70" r="55"/>
+          <circle class="ring-fill" id="ring-fill" cx="70" cy="70" r="55"/>
+        </svg>
+        <div class="ring-score">
+          <div class="ring-num" id="res-score">0</div>
+          <div class="ring-denom" id="res-total">/20</div>
+        </div>
+      </div>
+      <h2 id="res-title">Результат</h2>
+      <p id="res-msg"></p>
+      <div class="results-btns">
+        <button class="btn btn-ghost" onclick="goHome()">← На главную</button>
+        <button class="btn btn-primary" onclick="startQuiz()">Ещё раз →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ALL_Q = [
+  {q:"In order to install Browser Sync, what must be installed first?",o:["Javascript","Google Chrome Developer Tools","Ruby","NodeJs","Java"],a:3},
+  {q:"The core purpose of HTML is to",o:["Display web page content to the user","Communicate the structure of the content","Tell the browser how to position and align content in the browser window","Tell the browser what should happen once the page is loaded"],a:1},
+  {q:"W3C (World Wide Web Consortium) is the ONLY organization that dictates what and how browsers should implement HTML5",o:["True","False"],a:1},
+  {q:"WHATWG does NOT version HTML. For them, it's NOT HTML5. It's just HTML.",o:["True","False"],a:0},
+  {q:"Which of the following is the only requirement for an HTML5 element?",o:["It must have an opening tag.","It must have a closing tag.","It must include at least one attribute.","It must be written in lowercase"],a:0},
+  {q:"What would happen if you didn't specify the HTML5 declaration?",o:["Nothing. HTML5 is very liberal about its declaration","The browser will revert to the previous version of HTML automatically","The page will be interpreted in quirks mode","The page will not display at all"],a:2},
+  {q:"Browsers ALWAYS interpret HTML sequentially, top to bottom",o:["True","False"],a:0},
+  {q:"Meta tags communicate information about the browser to the server",o:["True","False"],a:1},
+  {q:"What does Quirks Mode mean in a web browser?",o:["The browser assumes the page does not follow modern HTML/CSS standards and renders it using legacy behavior.","The browser may become unstable and crash while rendering the page.","Stylesheets are disabled entirely and HTML is shown without formatting.",'"Quirks Mode" is not a real term.'],a:0},
+  {q:"Without applying any additional styles, how many lines of text will the following code show?\n<div>Dear all,\n<span>I took this really cool course\n</span></div>\n<span>on Coursera.org. I think it's my favorite!\nHere is the URL for it:\n</span>\n<a href=\"...\">HTML, CSS and JS for Web Developers</a>\n<div>Does anyone know how I can give this course 6 out of 5 stars?</div>\n<div>Thank you, -Yaakov</div>",o:["1","2","3","4","7","9","10"],a:3},
+  {q:"Which of the following HTML snippets is invalid?",o:['<div>I love <span>gardening!</span></div>',"All are valid!",'<a>I love <div>gardening<span>!</span></div></a>','<span>I love <div>gardening</div></span>'],a:3},
+  {q:"One purpose of HTML Character Entity References is",o:["To allow the browser to display certain characters it would otherwise interpret as part of HTML code","HTML Character Entity References were useful before HTML5 was introduced. After HTML5, they are no longer needed.","Identify character sets that the browser can support"],a:0},
+  {q:"Using only HTML, how would you make 3 words ALWAYS appear together on 1 line?",o:["Impossible to accomplish with HTML alone!","Place &nowrap; entity reference before the 1st word and after the 3rd word","Place &nbsp; after the 1st word and after the 2nd word (no spaces between words and entity references)","Place &nbsp; entity reference before the 1st word and after the 3rd word"],a:2},
+  {q:"How can you force the browser to open a link in a new window or tab?",o:["Send some special meta tags as part of the page","Instruct the user to right-click on the link and choose 'Open in a New Tab'","Include target='_blank' attribute as part of the <a> tag","Include target=\"new\" attribute as part of the <a> tag"],a:2},
+  {q:"The following code allows someone to directly link to that middle section of the page:\n<div id=\"superInterestingContentHere\">Bla Bla</div>",o:["True","False"],a:0},
+  {q:"Even though the width and height attributes of the 'img' tag are not required, it's always a good idea to use them",o:["False","True"],a:1},
+  {q:"A stylesheet is a collection of CSS rules",o:["False","True"],a:1},
+  {q:"CSS is only allowed to have 1 property/value pair per each CSS rule",o:["True","False"],a:1},
+  {q:"A CSS rule can be applied to only one selector at a time.",o:["True","False"],a:1},
+  {q:"A CSS rule has to be defined separately for each selector",o:["True","False"],a:1},
+  {q:"By default, a block-level element tries to take up as much horizontal space as its containing element will allow",o:["False","True"],a:1},
+  {q:"It's a good idea to place all of your CSS styles into a separate external file because you can share the same styles across multiple HTML pages.",o:["False","True"],a:1},
+  {q:"Pixels are absolute units of measurements (as opposed to relative).",o:["False","True"],a:1},
+  {q:"body { font-size: 30px; }\ndiv { font-size: 3em; }\n\nWhat is the pixel size of the text 'How big am I?'",o:["1/3 of a pixel","10px","90px"],a:2},
+  {q:"What is the rendered width of the element including padding and border but NOT margin?\n\ndiv {\n  padding: 10px;\n  margin: 10px;\n  width: 100px;\n  border: 10px solid black;\n}",o:["160px","200px","100px","140px"],a:3},
+  {q:"How many pixels wide will the 'div' be with box-sizing: border-box?\n\ndiv {\n  padding: 10px;\n  margin: 10px;\n  width: 100px;\n  border: 10px solid black;\n  box-sizing: border-box;\n}",o:["140px","160px","200px","100px"],a:3},
+  {q:"Right margin of one element that touches the left margin of another element creates a combined margin equal to the SUM of both margins.",o:["True","False"],a:1},
+  {q:"What will be the margin between 2 divs?\n\n<div style=\"margin-bottom: 10px;\">...</div>\n<div style=\"margin-top: 20px;\">...</div>",o:["10px","30px","0px","20px"],a:3},
+  {q:"What will you see inside the div element?\n\n<div style=\"background-color: blue; background: url('mypicture.jpg');\">...</div>",o:["Some image on top of a blue background","Blue background, but no image","Blue background will be covering the image","Just the image"],a:3},
+  {q:"Floating elements takes them out of the regular document flow",o:["False","True"],a:1},
+  {q:"The following code says that none of the section elements should allow anything to float to the RIGHT of them:\n\nsection { clear: right; }",o:["False","True"],a:1},
+  {q:"Setting position: relative; on an element takes it out of regular document flow.",o:["True","False"],a:1},
+  {q:"By default, ALL HTML elements have their position property set to static.",o:["True","False"],a:1},
+  {q:"The styles within this media query will apply if the browser window is 991px wide:\n\n@media (min-width: 768px) and (max-width: 991px) { ... }",o:["True","False"],a:1},
+  {q:"The usual approach to using media queries is to provide some base styling and then change and/or add to them within each media query.",o:["True","False"],a:1},
+  {q:"Most responsive frameworks use a 12-grid layout",o:["False","True"],a:1},
+  {q:"To have a 12-grid layout means that 1 cell in that grid has width: 8.33% (100 / 12)",o:["False","True"],a:1},
+  {q:"The following meta tag tells the browser to consider the device width as real width and set zoom to 100%:\n\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",o:["False","True"],a:1},
+  {q:"Twitter Bootstrap is one of the most popular CSS frameworks today",o:["True","False"],a:1},
+  {q:"Bootstrap class col-md-6 means the element should stretch to 50% of the browser screen and collapse/stack below a certain width.",o:["True","False"],a:1},
+  {q:"The Bootstrap Grid requires us to only use 'div' elements for each grid cell.",o:["True","False"],a:1},
+  {q:"Bootstrap Grid has to be defined inside of some parent element with class set to either 'container' or 'container-fluid'.",o:["True","False"],a:1},
+  {q:"When first starting a website project, it's best to jump to coding the website as soon as possible.",o:["True","False"],a:1},
+  {q:"Mockup illustration of the website must be an exact replica of what you are going to build in HTML/CSS.",o:["True","False"],a:1},
+  {q:"The class 'container-fluid' stretches to the full width of the browser window and automatically adjusts its width as you change the browser width.",o:["False","True"],a:1},
+  {q:"In Bootstrap collapse, button has data-target='#collapsable-nav'.\nWhat should go into the 'id' field of the collapsable div?",o:["#collapsable-nav","collapse","button","collapsable-nav"],a:3},
+  {q:"One way to load a different size image depending on the browser width is to use 'background-image' CSS property and load a different 'url' in different media queries.",o:["False","True"],a:1},
+  {q:"How many columns will it produce when the browser screen is 1000px wide (md)?\n\n<div class=\"col-md-4 col-sm-6\">...</div>\n<div class=\"col-md-4 col-sm-6\">...</div>\n<div class=\"col-md-4 col-sm-6\">...</div>",o:["4","6","2","3"],a:3},
+  {q:"What Bootstrap class would you use to show an element ONLY if the browser width is below 768px (extra small / xs)?",o:["show-xs","xs-show-true","display","visible-xs"],a:3},
+  {q:"Javascript is always executed sequentially",o:["False","True"],a:1},
+  {q:"Is this HTML valid?\n\n<script src=\"js/script.js\"/>",o:["Yes, the closing 'script' tag only needs to be there if JS code is written between the tags.","No, it's missing a closing 'script' tag. It must always be there."],a:1},
+  {q:"An object in Javascript is simply a collection of name/value pairs.",o:["False","True"],a:1},
+  {q:"In Javascript, a primitive type can store only 1 name/value pair at a time.",o:["True","False"],a:1},
+  {q:"Strict equality operator (===) differs from == in that it checks the type first and returns false if types don't match.",o:["False","True"],a:1},
+  {q:"How many times will 'Hello' be printed to the console?\n\nvar x = 10;\nif ( (null) || (console.log('Hello')) || x > 5 ) {\n  console.log('Hello');\n}",o:["1","3","0","2"],a:3},
+  {q:"Defining a variable as an Object Literal accomplishes pretty much the same thing as 'new Object()' but is faster and easier.",o:["False","True"],a:1},
+  {q:"What is the output?\n\nfunction makeMultiplier(multiplier) {\n  var myFunFunc = function (x) {\n    return multiplier * x;\n  };\n  return myFunFunc;\n}\nvar operation = makeMultiplier(10);\nconsole.log(operation(10));",o:["10","0","5","100"],a:3},
+  {q:"Javascript doesn't allow anything to be passed by reference",o:["True","False"],a:1},
+  {q:"What is the output?\n\nvar x = 5;\nvar y = x;\nx = 10;\nconsole.log(y);",o:["10","undefined","null","5"],a:3},
+  {q:"What is the output?\n\nfunction Dog(name) {\n  this.name = name;\n}\nDog.prototype.bark = function () {\n  console.log(this.name + ' likes barking! Bark!');\n}\nvar max = new Dog('Max', 'Buddy');\nmax.bark();",o:["Buddy likes barking! Bark!","It will produce an error","likes barking! Bark!","Max likes barking! Bark!"],a:3},
+];
+
+const LETTERS = ['A','B','C','D','E','F','G'];
+let questions = [], cur = 0, score = 0, answered = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  document.getElementById('start-card').hidden = true;
+  document.getElementById('result-card').hidden = true;
+  document.getElementById('quiz-area').hidden = false;
+
+  const picked = shuffle(ALL_Q).slice(0, 20);
+  questions = picked.map(q => {
+    const idxs = q.o.map((_,i)=>i);
+    const sh = shuffle(idxs);
+    return {
+      text: q.q,
+      opts: sh.map(i => q.o[i]),
+      ans: sh.indexOf(q.a)
+    };
+  });
+  cur = 0; score = 0;
+  renderQ();
+}
+
+function renderQ() {
+  const q = questions[cur];
+  const total = questions.length;
+  const pct = (cur / total) * 100;
+
+  document.getElementById('prog-text').textContent = `Вопрос ${cur+1} / ${total}`;
+  document.getElementById('score-disp').textContent = score;
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('q-label').textContent = `Вопрос ${cur+1}`;
+
+  const lines = q.text.split('\n');
+  const first = lines[0];
+  const rest = lines.slice(1).join('\n').trim();
+  let html = '<span>' + esc(first) + '</span>';
+  if (rest) html += '<pre class="q-code">' + esc(rest) + '</pre>';
+  document.getElementById('q-text').innerHTML = html;
+
+  const optBox = document.getElementById('options');
+  optBox.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.innerHTML = `<span class="opt-letter">${LETTERS[i]}</span><span>${esc(o)}</span>`;
+    btn.onclick = () => pick(i);
+    optBox.appendChild(btn);
+  });
+
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('next-btn').hidden = true;
+  answered = false;
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function pick(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[cur];
+  const btns = document.getElementById('options').querySelectorAll('.opt');
+  btns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback');
+  if (i === q.ans) {
+    score++;
+    btns[i].classList.add('correct');
+    fb.textContent = '✓ Верно!';
+    fb.className = 'feedback ok';
+  } else {
+    btns[i].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    fb.textContent = '✗ Неверно. Правильный ответ выделен.';
+    fb.className = 'feedback err';
+  }
+
+  document.getElementById('score-disp').textContent = score;
+  const nextBtn = document.getElementById('next-btn');
+  nextBtn.hidden = false;
+  document.getElementById('next-label').textContent =
+    cur < questions.length - 1 ? 'Следующий →' : 'Результаты →';
+}
+
+function nextQ() {
+  cur++;
+  if (cur >= questions.length) showResults();
+  else renderQ();
+}
+
+function showResults() {
+  document.getElementById('quiz-area').hidden = true;
+  document.getElementById('result-card').hidden = false;
+
+  const total = questions.length;
+  const pct = score / total;
+  const circ = 2 * Math.PI * 55;
+
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-total').textContent = '/' + total;
+
+  let title, msg;
+  if (pct >= 0.9)  { title = '🏆 Превосходно!';  msg = `${score} из ${total} — отличное знание HTML, CSS и JS!`; }
+  else if (pct >= 0.7) { title = '💪 Хорошо!';      msg = `${score} из ${total} — есть над чем поработать.`; }
+  else if (pct >= 0.5) { title = '📖 Неплохо';      msg = `${score} из ${total} — стоит повторить материал.`; }
+  else              { title = '🔄 Попробуй ещё';  msg = `${score} из ${total} — вернись к курсу!`; }
+
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-msg').textContent = msg;
+
+  const ring = document.getElementById('ring-fill');
+  ring.style.strokeDashoffset = circ;
+  ring.style.stroke = pct >= 0.7 ? '#3ecf8e' : pct >= 0.5 ? '#6c63ff' : '#ff4d6d';
+  setTimeout(() => {
+    ring.style.strokeDashoffset = circ * (1 - pct);
+  }, 100);
+}
+
+function goHome() {
+  document.getElementById('result-card').hidden = true;
+  document.getElementById('start-card').hidden = false;
+}
+</script>
+</body>
+</html>
